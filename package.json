@@ -1,7 +1,7 @@
 {
   "name": "@orchesty/nodejs-sdk",
   "description": "",
-  "version": "5.0.16",
+  "version": "5.0.17",
   "license": "Apache-2.0",
   "url": "https://github.com/Orchesty/orchesty-nodejs-sdk",
   "repository": "https://github.com/Orchesty/orchesty-nodejs-sdk",
@@ -52,7 +52,7 @@
     "@types/simple-oauth2": "^5.0.8",
     "@types/sodium-native": "^2.3.9",
     "@types/supertest": "^7.2.1",
-    "autocannon": "^8.0.0",
+    "autocannon": "^9.0.0",
     "axios-mock-adapter": "^2.1.0",
     "eslint": "^10.14.0",
     "jest": "^30.5.2",
