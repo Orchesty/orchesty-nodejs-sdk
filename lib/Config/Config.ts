@@ -98,6 +98,8 @@ export const tunnelOptions = {
         && process.env.TENANT_ID !== 'local'
         && process.env.TENANT_ID !== 'docker',
     workerId: process.env.TUNNEL_WORKER_ID ?? '',
+    // The worker's own key from its settings; the tunnel-proxy checks it belongs to TUNNEL_WORKER_ID
+    apiKey: process.env.ORCHESTY_API_KEY ?? '',
     reconnectInterval: parseInt(process.env.TUNNEL_RECONNECT_INTERVAL ?? '5000', 10),
 };
 

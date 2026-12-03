@@ -19,7 +19,7 @@ init: docker-up-force install
 
 publish:
 	pnpm run build
-	pnpm publish dist
+	pnpm stage publish dist
 
 docker-compose.ci.yml:
 	# Comment out any port forwarding

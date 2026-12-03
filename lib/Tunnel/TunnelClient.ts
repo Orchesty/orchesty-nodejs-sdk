@@ -18,7 +18,15 @@ interface Frame {
 
 interface GrpcClient {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    OpenTunnel(): GrpcDuplexStream;
+    OpenTunnel(metadata: GrpcMetadata): GrpcDuplexStream;
+}
+
+interface GrpcMetadata {
+    set(key: string, value: string): void;
+}
+
+interface GrpcError {
+    code?: number;
 }
 
 interface GrpcDuplexStream {
@@ -30,6 +38,13 @@ interface GrpcDuplexStream {
 
 const MAX_RECONNECT_INTERVAL = 60_000;
 
+// gRPC metadata key the tunnel-proxy reads the worker's ORCHESTY_API_KEY from
+export const API_KEY_METADATA = 'orchesty-api-key';
+
+// gRPC status codes the tunnel-proxy refuses a worker with
+const GRPC_PERMISSION_DENIED = 7;
+const GRPC_UNAUTHENTICATED = 16;
+
 export default class TunnelClient {
 
     private localServer: http.Server | null = null;
@@ -39,6 +54,8 @@ export default class TunnelClient {
     private stream: GrpcDuplexStream | null = null;
 
     private grpcClient: GrpcClient | null = null;
+
+    private createMetadata: (() => GrpcMetadata) | null = null;
 
     private stopping = false;
 
@@ -61,6 +78,9 @@ export default class TunnelClient {
         }
         if (!this.options.workerId) {
             throw new Error('TUNNEL_WORKER_ID is required when TUNNEL_ENABLED=true');
+        }
+        if (!this.options.apiKey) {
+            logger.warn('[tunnel] ORCHESTY_API_KEY is not set, the tunnel-proxy may refuse this worker', {});
         }
 
         await this.startLocalServer();
@@ -130,6 +150,8 @@ export default class TunnelClient {
         // eslint-disable-next-line import/no-extraneous-dependencies
         const protoLoader = await import('@grpc/proto-loader');
 
+        this.createMetadata = (): GrpcMetadata => new grpc.Metadata();
+
         const protoPath = path.resolve(__dirname, 'proto', 'tunnel.proto');
         const packageDef = protoLoader.loadSync(protoPath, {
             keepCase: true,
@@ -160,11 +182,16 @@ export default class TunnelClient {
     }
 
     private connect(): void {
-        if (this.stopping || !this.grpcClient) return;
+        if (this.stopping || !this.grpcClient || !this.createMetadata) return;
 
         logger.info(`[tunnel] Connecting to ${this.options.proxyUrl} as "${this.options.workerId}"...`, {});
 
-        const stream = this.grpcClient.OpenTunnel();
+        const metadata = this.createMetadata();
+        if (this.options.apiKey) {
+            metadata.set(API_KEY_METADATA, this.options.apiKey);
+        }
+
+        const stream = this.grpcClient.OpenTunnel(metadata);
         this.stream = stream;
 
         stream.write({
@@ -194,7 +221,16 @@ export default class TunnelClient {
         stream.on('error', (err: unknown) => {
             if (this.stream !== stream || this.stopping) return;
             const message = err instanceof Error ? err.message : String(err);
-            logger.warn(`[tunnel] Stream error: ${message}`, {});
+            const { code } = err as GrpcError;
+            if (code === GRPC_UNAUTHENTICATED || code === GRPC_PERMISSION_DENIED) {
+                logger.error(
+                    `[tunnel] Refused by the tunnel-proxy: ${message}. `
+                    + 'Check ORCHESTY_API_KEY and TUNNEL_WORKER_ID against the worker settings.',
+                    {},
+                );
+            } else {
+                logger.warn(`[tunnel] Stream error: ${message}`, {});
+            }
             this.scheduleReconnect();
         });
 
