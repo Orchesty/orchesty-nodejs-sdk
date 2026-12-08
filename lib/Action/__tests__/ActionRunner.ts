@@ -151,6 +151,7 @@ describe('ActionRunner', () => {
         expect(connector.lastHeaders['node-id']).toBe('action:demo.echo');
         expect(connector.lastHeaders['idempotency-key']).toBe('k1');
         expect(connector.lastHeaders.sdk).toBe('node-sdk');
+        expect(connector.lastHeaders.identity).toBe('u@x.io');
     });
 
     it('refuses a run without the SDK name', async () => {

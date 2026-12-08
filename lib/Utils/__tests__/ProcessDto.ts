@@ -44,6 +44,16 @@ describe('Tests ProcessDto utils', () => {
         expect(newType.getJsonData()).toEqual({ number: 123 });
     });
 
+    it('getIdentity', () => {
+        const dto = new ProcessDto();
+
+        expect(dto.getIdentity()).toBeUndefined();
+
+        dto.addHeader('identity', 'u@x.io');
+
+        expect(dto.getIdentity()).toBe('u@x.io');
+    });
+
     it('GetHeaders', () => {
         const dto = new ProcessDto();
         dto.setHeaders({ some: 'header' });

@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import { orchestyOptions } from '../Config/Config';
 import OnRepeatException from '../Exception/OnRepeatException';
 import logger from '../Logger/Logger';
-import { CORRELATION_ID, NODE_ID, NODE_NAME, RESULT_CODE, RESULT_MESSAGE, SDK, USER } from '../Utils/Headers';
+import { CORRELATION_ID, IDENTITY, NODE_ID, NODE_NAME, RESULT_CODE, RESULT_MESSAGE, SDK, USER } from '../Utils/Headers';
 import ProcessDto from '../Utils/ProcessDto';
 import ResultCode from '../Utils/ResultCode';
 import ActionControlPlaneClient, { IAuditRecord } from './ActionControlPlaneClient';
@@ -206,6 +206,7 @@ export default class ActionRunner {
         const dto = new ProcessDto()
             .setJsonData(input)
             .addHeader(USER, orchestyOptions.systemUser)
+            .addHeader(IDENTITY, options.identity)
             .addHeader(SDK, options.sdk)
             .addHeader(NODE_ID, `action:${key}`)
             .addHeader(NODE_NAME, `action:${key}`)
