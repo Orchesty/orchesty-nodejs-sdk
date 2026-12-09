@@ -12,6 +12,7 @@ export const NODE_NAME = 'node-name';
 export const TOPOLOGY_ID = 'topology-id';
 export const TOPOLOGY_NAME = 'topology-name';
 export const USER = 'user';
+export const IDENTITY = 'identity';
 export const WORKER_FOLLOWERS = 'worker-followers';
 export const FORCE_TARGET_QUEUE = 'force-target-queue';
 export const APPLICATIONS = 'applications';

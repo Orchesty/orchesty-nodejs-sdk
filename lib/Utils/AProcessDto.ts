@@ -45,6 +45,16 @@ export default abstract class AProcessDto<JsonData = unknown> {
         return value ? String(value) : undefined;
     }
 
+    /**
+     * E-mail of the user who started the run or called the action (from Pulse, a workspace or an MCP client).
+     * Use it to filter data by the user; it is empty for runs that no user started.
+     */
+    public getIdentity(): string | undefined {
+        const value = this.headers.identity;
+
+        return value ? String(value) : undefined;
+    }
+
     public getSdk(): string | undefined {
         const value = this.headers.sdk;
 
