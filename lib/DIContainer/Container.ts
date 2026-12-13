@@ -6,6 +6,7 @@ import WebhookManager from '../Application/Manager/WebhookManager';
 import ABatchNode from '../Batch/ABatchNode';
 import { BATCH_PREFIX } from '../Batch/BatchRouter';
 import { IBatchNode } from '../Batch/IBatchNode';
+import ConnectorCache from '../Cache/ConnectorCache';
 import ACommonNode from '../Commons/ACommonNode';
 import ANode from '../Commons/ANode';
 import { ICommonNode } from '../Commons/ICommonNode';
@@ -95,6 +96,9 @@ export default class DIContainer {
             this.setBatch(node);
         } else if (node instanceof AConnector) {
             node.setSender(this.get(CurlSender));
+            if (this.has(ConnectorCache)) {
+                node.setConnectorCache(this.get(ConnectorCache));
+            }
             this.setConnector(node);
         } else if (node instanceof AConfirm) {
             this.setConfirm(node);

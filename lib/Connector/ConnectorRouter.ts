@@ -4,6 +4,7 @@ import ANode from '../Commons/ANode';
 import CommonLoader from '../Commons/CommonLoader';
 import ProcessDto from '../Utils/ProcessDto';
 import { createApiErrorResponse, createProcessDto, createSuccessResponse, releaseDtoOnClose } from '../Utils/Router';
+import AConnector from './AConnector';
 
 export const CONNECTOR_PREFIX = 'hbpf.connector';
 
@@ -21,7 +22,9 @@ export default class ConnectorRouter extends ACommonRouter {
                 const connector = this.loader.get(CONNECTOR_PREFIX, req.params.name) as ANode;
                 res.locals.node = connector;
                 acquiredProcessDto = await createProcessDto(req, connector.getApplicationName());
-                const dto = await connector.processAction(acquiredProcessDto);
+                const dto = connector instanceof AConnector
+                    ? await connector.processActionWithCache(acquiredProcessDto)
+                    : await connector.processAction(acquiredProcessDto);
 
                 createSuccessResponse(res, dto, connector);
                 releaseDtoOnClose(res, dto);

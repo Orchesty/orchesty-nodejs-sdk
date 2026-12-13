@@ -52,6 +52,11 @@ export const QUESTION_TEXT = 'question-text';
 export const QUESTION_SCHEMA = 'question-schema';
 export const QUESTION_SKIP = 'question-skip';
 
+// Cache headers
+export const CACHE_HIT = 'cache-hit';
+export const CACHE_AGE = 'cache-age';
+export const CACHE_NEGATIVE = 'cache-negative';
+
 // eslint-disable-next-line @typescript-eslint/consistent-indexed-object-style
 export interface IHttpHeaders {
     [key: string]: string[] | string | undefined;

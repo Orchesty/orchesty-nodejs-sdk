@@ -98,6 +98,24 @@ export default class Redis {
         return !await this.client.sendCommand('SET', [key, 1, 'NX', 'EX', expiration]);
     }
 
+    public async acquireLock(key: string, expiresInMs: number): Promise<boolean> {
+        return await this.client.sendCommand('SET', [key, 1, 'NX', 'PX', expiresInMs]) === 'OK';
+    }
+
+    public async addToSet(key: string, value: string): Promise<void> {
+        await this.client.sendCommand('SADD', [key, value]);
+    }
+
+    public async getSetMembers(key: string): Promise<string[]> {
+        return this.client.sendCommand('SMEMBERS', [key]);
+    }
+
+    public async removeMany(keys: string[]): Promise<void> {
+        if (keys.length) {
+            await this.client.sendCommand('DEL', keys);
+        }
+    }
+
     public async remove(key: string): Promise<boolean> {
         await this.client.sendCommand('del', [key]);
         return true;

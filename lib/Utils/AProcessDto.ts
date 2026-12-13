@@ -1,5 +1,6 @@
 import {
     AUDIT_ENTITY,
+    CACHE_NEGATIVE,
     FORCE_TARGET_QUEUE,
     getLimiterKey,
     getLimiterKeyWithGroup,
@@ -152,6 +153,15 @@ export default abstract class AProcessDto<JsonData = unknown> {
         const value = this.headers[key];
 
         return value ? String(value) : defaultValue;
+    }
+
+    /**
+     * Marks the result as negative (e.g. "not found"). The connector cache stores it with `negativeTtl`.
+     */
+    public setCacheNegative(): this {
+        this.addHeader(CACHE_NEGATIVE, '1');
+
+        return this;
     }
 
     public setSuccessProcess(message = 'Message has been processed successfully.'): this {

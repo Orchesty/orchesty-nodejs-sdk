@@ -103,6 +103,12 @@ export const tunnelOptions = {
     reconnectInterval: parseInt(process.env.TUNNEL_RECONNECT_INTERVAL ?? '5000', 10),
 };
 
+export const cacheOptions = {
+    dsn: process.env.CACHE_DSN ?? '',
+    memoryMaxEntries: parseInt(process.env.CACHE_MEMORY_MAX_ENTRIES ?? '10000', 10),
+    lockTimeoutMs: parseInt(process.env.CACHE_LOCK_TIMEOUT_MS ?? '10000', 10),
+};
+
 export const databaseOptions = {
     repositoryCacheTTL: parseInt(getEnv('REPOSITORY_CACHE_TTL', '1'), 10),
     periodCacheChecker: parseInt(getEnv('PERIOD_CACHE_CHECKER', '1'), 10),
