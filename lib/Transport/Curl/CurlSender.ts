@@ -9,6 +9,8 @@ import RequestDto from './RequestDto';
 import ResponseDto from './ResponseDto';
 import { defaultRanges, inRange, IResultRanges, StatusRange } from './ResultCodeRange';
 
+const SENSITIVE_HEADERS = ['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'x-api-key'];
+
 export default class CurlSender {
 
     public constructor(private readonly metrics: Metrics) {
@@ -142,6 +144,19 @@ export default class CurlSender {
         return req;
     }
 
+    private static maskSensitiveHeaders(headers?: object): object | undefined {
+        if (!headers || typeof headers !== 'object') {
+            return headers;
+        }
+
+        return Object.fromEntries(
+            Object.entries(headers).map(([key, value]) => [
+                key,
+                SENSITIVE_HEADERS.includes(key.toLowerCase()) ? '***' : value,
+            ]),
+        );
+    }
+
     private static log<T = unknown>(
         requestDto: RequestDto,
         request: AxiosRequestConfig,
@@ -156,7 +171,7 @@ export default class CurlSender {
 
         const ctx = logger.createCtx(
             requestDto.getDebugInfo(),
-            request.headers,
+            CurlSender.maskSensitiveHeaders(request.headers),
             request.data,
             response.headers,
             tryJsonParse(body) ?? body,
