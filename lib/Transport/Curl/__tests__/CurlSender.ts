@@ -2,6 +2,7 @@ import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { getTestContainer } from '../../../../test/TestAbstact';
 import DIContainer from '../../../DIContainer/Container';
+import logger from '../../../Logger/Logger';
 import ProcessDto from '../../../Utils/ProcessDto';
 import { HttpMethods } from '../../HttpMethods';
 import CurlSender from '../CurlSender';
@@ -26,6 +27,25 @@ describe('tests for curlSender', () => {
         const response = await curlSender.send(new RequestDto(url, HttpMethods.GET, new ProcessDto()));
 
         expect((response.getJsonBody() as { id: string }).id).toBe('1');
+    });
+
+    it('should mask sensitive headers in log', async () => {
+        const url = 'https://testUrl.com/secret';
+        mockAdapter.onGet(url).replyOnce(400, 'error');
+        const spy = jest.spyOn(logger, 'error');
+        const dto = new RequestDto(url, HttpMethods.GET, new ProcessDto(), '', {
+            Authorization: 'Basic dXNlcjpwYXNz',
+            accept: 'visible',
+        });
+        await curlSender.send(dto, 400);
+
+        const ctx = spy.mock.calls[0][1] as { reqHeaders: Record<string, string> };
+
+        expect(ctx.reqHeaders.Authorization).toBe('***');
+        expect(ctx.reqHeaders.accept).toBe('visible');
+        expect(JSON.stringify(spy.mock.calls)).not.toContain('dXNlcjpwYXNz');
+
+        spy.mockRestore();
     });
 
     it('should test send - 400 number', async () => {
