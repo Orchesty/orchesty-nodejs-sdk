@@ -15,9 +15,11 @@ import WebhookManager from './Application/Manager/WebhookManager';
 import { WebhookRouter } from './Application/WebhookRouter';
 import { OAuth2Provider } from './Authorization/Provider/OAuth2/OAuth2Provider';
 import BatchRouter from './Batch/BatchRouter';
+import ConnectorCache from './Cache/ConnectorCache';
+import { createCacheStore } from './Cache/Store/CacheStoreFactory';
 import ACommonRouter from './Commons/ACommonRouter';
 import CommonLoader from './Commons/CommonLoader';
-import { appOptions, cryptOptions, orchestyOptions, tunnelOptions } from './Config/Config';
+import { appOptions, cacheOptions, cryptOptions, orchestyOptions, tunnelOptions } from './Config/Config';
 import ConfirmRouter from './Confirm/ConfirmRouter';
 import ConnectorRouter from './Connector/ConnectorRouter';
 import CryptManager from './Crypt/CryptManager';
@@ -65,6 +67,11 @@ function initiateContainer(): void {
     const metrics = new Metrics();
     const curlSender = new CurlSender(metrics);
     const topologyRunner = new TopologyRunner(curlSender);
+    const connectorCache = new ConnectorCache(
+        createCacheStore(cacheOptions.dsn, cacheOptions.memoryMaxEntries),
+        cryptManager,
+        { lockTimeoutMs: cacheOptions.lockTimeoutMs },
+    );
     const actionRunner = new ActionRunner(
         new ActionControlPlaneClient(orchestyOptions.backend, orchestyOptions.orchestyApiKey),
     );
@@ -99,6 +106,7 @@ function initiateContainer(): void {
     container.set(metrics);
     container.set(topologyRunner);
     container.set(actionRunner);
+    container.set(connectorCache);
 
     container.setRepository(applicationInstallRepo);
     container.setRepository(webhookRepository);
