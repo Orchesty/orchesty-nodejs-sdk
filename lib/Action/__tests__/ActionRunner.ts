@@ -1,5 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import TestBasicApplication from '../../../test/Application/TestBasicApplication';
+import ACommonNode from '../../Commons/ACommonNode';
 import AConnector from '../../Connector/AConnector';
 import OnRepeatException from '../../Exception/OnRepeatException';
 import logger from '../../Logger/Logger';
@@ -80,6 +81,18 @@ class MarkingConnector extends AConnector {
 
 }
 
+class CountingNode extends ACommonNode {
+
+    public getName(): string {
+        return 'counting';
+    }
+
+    public processAction(dto: ProcessDto): ProcessDto {
+        return dto.setJsonData({ count: Object.keys(dto.getJsonData() as object).length });
+    }
+
+}
+
 class FakeControlPlane extends ActionControlPlaneClient {
 
     public written: IAuditRecord[] = [];
@@ -116,7 +129,7 @@ class FakeControlPlane extends ActionControlPlaneClient {
 
 }
 
-function definition(connector: AConnector, kind: 'read' | 'write'): IActionDefinition {
+function definition(connector: ACommonNode, kind: 'read' | 'write'): IActionDefinition {
     return {
         name: 'echo',
         application: 'demo',
@@ -329,6 +342,21 @@ describe('ActionRunner', () => {
 
         expect(() => runner.register({ ...definition(new EchoConnector(), 'read'), ...override }))
             .toThrow(/^Action ".*" needs a /u);
+    });
+
+    it('runs an action backed by a custom node', async () => {
+        const controlPlane = new FakeControlPlane(auditedGrant);
+        const runner = new ActionRunner(controlPlane).register(definition(new CountingNode(), 'write'));
+
+        await expect(runner.run('demo.echo', { id: 1, name: 'x' }, options)).resolves.toEqual({ count: 2 });
+        expect(controlPlane.written.map((r) => r.phase)).toEqual(['started', 'done']);
+    });
+
+    it('refuses a custom node of another application', () => {
+        const runner = new ActionRunner(new FakeControlPlane(auditedGrant));
+
+        expect(() => runner.register(definition(new CountingNode().setApplication(new TestBasicApplication()), 'read')))
+            .toThrow('Action "demo.echo" needs a node of application "demo", got "test".');
     });
 
     it('registers an action at the timeout limit with a connector of its own application', () => {

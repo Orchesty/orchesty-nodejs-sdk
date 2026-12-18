@@ -37,10 +37,10 @@ function assertValidDefinition(definition: IActionDefinition): void {
             `Action "${key}" needs a timeout greater than 0 and at most ${MAX_ACTION_TIMEOUT} s, got ${String(timeout)}.`,
         );
     }
-    const connectorApplication = definition.connector.getApplicationName();
-    if (connectorApplication !== '' && connectorApplication !== definition.application) {
+    const nodeApplication = definition.connector.getApplicationName();
+    if (nodeApplication !== '' && nodeApplication !== definition.application) {
         throw new Error(
-            `Action "${key}" needs a connector of application "${definition.application}", got "${connectorApplication}".`,
+            `Action "${key}" needs a node of application "${definition.application}", got "${nodeApplication}".`,
         );
     }
 }

@@ -1,4 +1,4 @@
-import AConnector from '../Connector/AConnector';
+import ACommonNode from '../Commons/ACommonNode';
 
 export type ActionKind = 'read' | 'write';
 
@@ -16,7 +16,11 @@ export interface IActionDefinition {
     description: string;
     inputSchema: Record<string, unknown>;
     timeout: number;
-    connector: AConnector;
+    /**
+     * The node that runs the action: a connector (AConnector) when it calls an external API, a custom node
+     * (ACommonNode) when it only works with data or the worker's own storage. Named connector for compatibility.
+     */
+    connector: ACommonNode;
     businessKey?(input: Record<string, unknown>): string | undefined;
 }
 
